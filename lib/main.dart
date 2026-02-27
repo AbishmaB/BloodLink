@@ -8,7 +8,9 @@ import 'screens/admin/reports_screen.dart';
 import 'screens/hr/hr_dashboard.dart';
 import 'screens/helpline/helpline_dashboard.dart';
 import 'screens/volunteer/volunteer_dashboard.dart';
-import 'screens/citymanager/city_manager_dashboard.dart';
+import 'screens/events/events_screen.dart';
+import 'screens/city_manager/city_manager_dashboard.dart';
+import 'screens/emergency/emergency_screen.dart';
 
 void main() {
   runApp(const BloodLinkApp());
@@ -33,9 +35,9 @@ class BloodLinkApp extends StatelessWidget {
         '/hr': (context) => const HRDashboard(),
         '/helpline': (context) => const HelplineDashboard(),
         '/volunteer': (context) => const VolunteerDashboard(),
+        '/events': (context) => const EventsScreen(),
         '/city-manager': (context) => const CityManagerDashboard(),
-        '/events': (context) =>
-            const Scaffold(body: Center(child: Text('Events — Coming Next'))),
+        '/emergency': (context) => const EmergencyScreen(),
       },
     );
   }

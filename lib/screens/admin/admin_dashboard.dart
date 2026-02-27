@@ -18,28 +18,24 @@ class _AdminDashboardState extends State<AdminDashboard> {
       'value': '2,847',
       'label': 'Total Donors',
       'color': AppColors.redLight,
-      'iconColor': AppColors.red,
     },
     {
       'icon': '🙋',
       'value': '143',
       'label': 'Active Volunteers',
       'color': AppColors.greenLight,
-      'iconColor': AppColors.green,
     },
     {
       'icon': '⏳',
       'value': '12',
       'label': 'Pending Requests',
       'color': AppColors.orangeLight,
-      'iconColor': AppColors.orange,
     },
     {
       'icon': '📅',
       'value': '8',
       'label': 'Camps This Month',
       'color': AppColors.blueLight,
-      'iconColor': AppColors.blue,
     },
   ];
 
@@ -68,9 +64,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
   ];
 
   final List<Map<String, dynamic>> _quickActions = [
+    {'icon': '🚨', 'label': 'Emergency', 'route': '/emergency'},
     {'icon': '👥', 'label': 'Donor Database', 'route': '/donors'},
     {'icon': '📊', 'label': 'Reports', 'route': '/reports'},
-    {'icon': '🙋', 'label': 'Volunteers', 'route': '/hr'},
     {'icon': '📍', 'label': 'Events', 'route': '/events'},
   ];
 
@@ -184,7 +180,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.red.withOpacity(0.4),
+            color: AppColors.red.withValues(alpha: 0.4),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -308,7 +304,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -379,7 +375,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
               color: AppColors.white,
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 6,
+                ),
               ],
             ),
             child: Column(
@@ -411,7 +410,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8),
         ],
       ),
       child: Column(
@@ -438,7 +437,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                       decoration: BoxDecoration(
                         color: index == 5
                             ? AppColors.red
-                            : AppColors.red.withOpacity(0.3),
+                            : AppColors.red.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -470,7 +469,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
             color: AppColors.white,
             borderRadius: BorderRadius.circular(14),
             boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 6,
+              ),
             ],
           ),
           child: Row(
@@ -522,7 +524,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: req['statusColor'].withOpacity(0.1),
+                  color: (req['statusColor'] as Color).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -554,7 +556,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8),
         ],
       ),
       child: Column(
@@ -626,7 +628,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
       decoration: BoxDecoration(
         color: AppColors.white,
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 10),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 10,
+          ),
         ],
       ),
       child: SafeArea(
@@ -637,7 +642,14 @@ class _AdminDashboardState extends State<AdminDashboard> {
             children: List.generate(items.length, (index) {
               final isActive = _currentIndex == index;
               return GestureDetector(
-                onTap: () => setState(() => _currentIndex = index),
+                onTap: () {
+                  setState(() => _currentIndex = index);
+                  if (index == 1) {
+                    Navigator.pushNamed(context, '/donors');
+                  } else if (index == 2) {
+                    Navigator.pushNamed(context, '/reports');
+                  }
+                },
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

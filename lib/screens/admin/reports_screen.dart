@@ -23,7 +23,7 @@ class _ReportsScreenState extends State<ReportsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -48,6 +48,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                   _buildOverviewTab(),
                   _buildCityTab(),
                   _buildVolunteerTab(),
+                  _buildForecastTab(),
                 ],
               ),
             ),
@@ -103,6 +104,7 @@ class _ReportsScreenState extends State<ReportsScreen>
           Tab(text: 'Overview'),
           Tab(text: 'By City'),
           Tab(text: 'Volunteers'),
+          Tab(text: '📈 Forecast'),
         ],
       ),
     );
@@ -871,6 +873,601 @@ class _ReportsScreenState extends State<ReportsScreen>
       ),
     );
   }
+
+  Widget _buildForecastTab() {
+    final shortageAlerts = [
+      {
+        'blood': 'O-',
+        'city': 'Chennai',
+        'level': 'Critical',
+        'deadline': 'Feb 28',
+        'color': AppColors.red,
+        'bg': AppColors.redLight,
+        'action': 'Schedule camp immediately',
+        'stock': 0.12,
+      },
+      {
+        'blood': 'AB-',
+        'city': 'Mumbai',
+        'level': 'Warning',
+        'deadline': 'Mar 5',
+        'color': AppColors.orange,
+        'bg': AppColors.orangeLight,
+        'action': 'Plan donor outreach this week',
+        'stock': 0.28,
+      },
+      {
+        'blood': 'B-',
+        'city': 'Delhi',
+        'level': 'Watch',
+        'deadline': 'Mar 12',
+        'color': AppColors.blue,
+        'bg': AppColors.blueLight,
+        'action': 'Monitor closely — consider camp',
+        'stock': 0.41,
+      },
+    ];
+
+    final bloodGroupForecast = [
+      {
+        'group': 'O-',
+        'level': 'Critical',
+        'stock': 0.12,
+        'color': AppColors.red,
+      },
+      {
+        'group': 'AB-',
+        'level': 'Low',
+        'stock': 0.28,
+        'color': AppColors.orange,
+      },
+      {'group': 'B-', 'level': 'Low', 'stock': 0.35, 'color': AppColors.orange},
+      {
+        'group': 'O+',
+        'level': 'Medium',
+        'stock': 0.55,
+        'color': AppColors.blue,
+      },
+      {
+        'group': 'A-',
+        'level': 'Medium',
+        'stock': 0.62,
+        'color': AppColors.blue,
+      },
+      {'group': 'B+', 'level': 'Good', 'stock': 0.74, 'color': AppColors.green},
+      {'group': 'A+', 'level': 'Good', 'stock': 0.81, 'color': AppColors.green},
+      {
+        'group': 'AB+',
+        'level': 'High',
+        'stock': 0.92,
+        'color': AppColors.green,
+      },
+    ];
+
+    // Historical + forecast data points
+    final historicalData = [45.0, 52.0, 48.0, 61.0, 55.0, 67.0];
+    final forecastData = [63.0, 58.0, 71.0];
+    final allLabels = [
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+    ];
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header banner
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF1565C0), Color(0xFF0D47A1)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.blue.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text('📈', style: TextStyle(fontSize: 22)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Predictive Demand Intelligence',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        'AI-powered shortage forecasting — next 90 days',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white70,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+          _buildSectionTitle('🔴 Shortage Alerts'),
+
+          // Shortage alert cards
+          ...shortageAlerts.map((alert) {
+            return GestureDetector(
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      '📅 ${alert['action']}',
+                      style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
+                    ),
+                    backgroundColor: alert['color'] as Color,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    action: SnackBarAction(
+                      label: 'Create Camp',
+                      textColor: Colors.white,
+                      onPressed: () => Navigator.pushNamed(context, '/events'),
+                    ),
+                  ),
+                );
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: (alert['color'] as Color).withValues(alpha: 0.3),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 8,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: alert['bg'] as Color,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: Text(
+                              alert['blood'] as String,
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: alert['color'] as Color,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    '${alert['blood']} shortage — ${alert['city']}',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.dark,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: alert['color'] as Color,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      alert['level'] as String,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 7,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Text(
+                                '⚡ ${alert['action']}',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 10,
+                                  color: alert['color'] as Color,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              'by ${alert['deadline']}',
+                              style: GoogleFonts.poppins(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: alert['color'] as Color,
+                              ),
+                            ),
+                            Text(
+                              'Tap for action',
+                              style: GoogleFonts.poppins(
+                                fontSize: 8,
+                                color: AppColors.gray,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Current Stock Level',
+                              style: GoogleFonts.poppins(
+                                fontSize: 9,
+                                color: AppColors.gray,
+                              ),
+                            ),
+                            Text(
+                              '${((alert['stock'] as double) * 100).toInt()}%',
+                              style: GoogleFonts.poppins(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                color: alert['color'] as Color,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: alert['stock'] as double,
+                            backgroundColor: AppColors.border,
+                            color: alert['color'] as Color,
+                            minHeight: 6,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+
+          const SizedBox(height: 16),
+          _buildSectionTitle('📊 Donation Trend + Forecast'),
+
+          // Trend + Forecast Chart
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 8,
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Legend
+                Row(
+                  children: [
+                    Container(width: 20, height: 3, color: AppColors.red),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Actual',
+                      style: GoogleFonts.poppins(
+                        fontSize: 10,
+                        color: AppColors.gray,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    ...List.generate(
+                      4,
+                      (i) => Container(
+                        width: 4,
+                        height: 3,
+                        margin: const EdgeInsets.only(right: 2),
+                        color: AppColors.blue,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Forecast (AI)',
+                      style: GoogleFonts.poppins(
+                        fontSize: 10,
+                        color: AppColors.gray,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.blueLight,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'Sep — May',
+                        style: GoogleFonts.poppins(
+                          fontSize: 8,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.blue,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 120,
+                  child: CustomPaint(
+                    painter: _ForecastChartPainter(
+                      historicalData: historicalData,
+                      forecastData: forecastData,
+                    ),
+                    child: Container(),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: allLabels.asMap().entries.map((entry) {
+                    final isForecast = entry.key >= historicalData.length;
+                    return Text(
+                      entry.value,
+                      style: GoogleFonts.poppins(
+                        fontSize: 8,
+                        color: isForecast ? AppColors.blue : AppColors.gray,
+                        fontWeight: isForecast
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.blueLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline,
+                        color: AppColors.blue,
+                        size: 14,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'AI predicts a 12% dip in donations during Mar–Apr. '
+                          'Recommend scheduling 3 proactive camps.',
+                          style: GoogleFonts.poppins(
+                            fontSize: 9,
+                            color: AppColors.blue,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+          _buildSectionTitle('🩸 Blood Group Forecast'),
+
+          // Blood group grid
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 1.7,
+            ),
+            itemCount: bloodGroupForecast.length,
+            itemBuilder: (context, index) {
+              final item = bloodGroupForecast[index];
+              final stock = item['stock'] as double;
+              final color = item['color'] as Color;
+              return Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 8,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            item['group'] as String,
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: color,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            item['level'] as String,
+                            style: GoogleFonts.poppins(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w700,
+                              color: color,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Stock',
+                              style: GoogleFonts.poppins(
+                                fontSize: 9,
+                                color: AppColors.gray,
+                              ),
+                            ),
+                            Text(
+                              '${(stock * 100).toInt()}%',
+                              style: GoogleFonts.poppins(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                color: color,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: stock,
+                            backgroundColor: AppColors.border,
+                            color: color,
+                            minHeight: 5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 16),
+
+          // Proactive action button
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pushNamed(context, '/events'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.red,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: Text(
+                '📅 Schedule Proactive Camp Now',
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 32),
+        ],
+      ),
+    );
+  }
 }
 
 class _LineChartPainter extends CustomPainter {
@@ -931,6 +1528,141 @@ class _LineChartPainter extends CustomPainter {
       final y = size.height - (data[i] / max) * size.height;
       canvas.drawCircle(Offset(x, y), 5, dotBorderPaint);
       canvas.drawCircle(Offset(x, y), 3.5, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _ForecastChartPainter extends CustomPainter {
+  final List<double> historicalData;
+  final List<double> forecastData;
+
+  _ForecastChartPainter({
+    required this.historicalData,
+    required this.forecastData,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final allData = [...historicalData, ...forecastData];
+    final max = allData.reduce((a, b) => a > b ? a : b);
+    final total = allData.length;
+
+    // Gradient fill for historical
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          AppColors.red.withValues(alpha: 0.3),
+          AppColors.red.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..style = PaintingStyle.fill;
+
+    // Historical line
+    final histPaint = Paint()
+      ..color = AppColors.red
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    // Forecast line (dashed blue)
+    final forecastPaint = Paint()
+      ..color = AppColors.blue
+      ..strokeWidth = 2.0
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    // Divider line
+    final dividerPaint = Paint()
+      ..color = AppColors.border
+      ..strokeWidth = 1.0
+      ..style = PaintingStyle.stroke;
+
+    final histPath = Path();
+    final fillPath = Path();
+    final forecastPath = Path();
+
+    // Draw historical path
+    for (int i = 0; i < historicalData.length; i++) {
+      final x = i * size.width / (total - 1);
+      final y = size.height - (historicalData[i] / max) * size.height;
+      if (i == 0) {
+        histPath.moveTo(x, y);
+        fillPath.moveTo(x, size.height);
+        fillPath.lineTo(x, y);
+      } else {
+        histPath.lineTo(x, y);
+        fillPath.lineTo(x, y);
+      }
+    }
+
+    // Connect to forecast
+    final lastHistX = (historicalData.length - 1) * size.width / (total - 1);
+    final lastHistY = size.height - (historicalData.last / max) * size.height;
+
+    fillPath.lineTo(lastHistX, size.height);
+    fillPath.close();
+    canvas.drawPath(fillPath, fillPaint);
+    canvas.drawPath(histPath, histPaint);
+
+    // Draw vertical divider
+    canvas.drawLine(
+      Offset(lastHistX, 0),
+      Offset(lastHistX, size.height),
+      dividerPaint,
+    );
+
+    // Draw forecast dashed line
+    forecastPath.moveTo(lastHistX, lastHistY);
+    for (int i = 0; i < forecastData.length; i++) {
+      final x = (historicalData.length + i) * size.width / (total - 1);
+      final y = size.height - (forecastData[i] / max) * size.height;
+      forecastPath.lineTo(x, y);
+    }
+
+    // Draw dashed effect manually
+    final forecastMetrics = forecastPath.computeMetrics().first;
+    double distance = 0;
+    bool draw = true;
+    while (distance < forecastMetrics.length) {
+      final next = (distance + 8).clamp(0.0, forecastMetrics.length);
+      if (draw) {
+        final segment = forecastMetrics.extractPath(distance, next);
+        canvas.drawPath(segment, forecastPaint);
+      }
+      distance = next + 4;
+      draw = !draw;
+    }
+
+    // Draw dots for historical
+    final dotPaint = Paint()
+      ..color = AppColors.red
+      ..style = PaintingStyle.fill;
+    final dotBorderPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    for (int i = 0; i < historicalData.length; i++) {
+      final x = i * size.width / (total - 1);
+      final y = size.height - (historicalData[i] / max) * size.height;
+      canvas.drawCircle(Offset(x, y), 5, dotBorderPaint);
+      canvas.drawCircle(Offset(x, y), 3.5, dotPaint);
+    }
+
+    // Draw dots for forecast (blue hollow)
+    final forecastDotPaint = Paint()
+      ..color = AppColors.blue
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    for (int i = 0; i < forecastData.length; i++) {
+      final x = (historicalData.length + i) * size.width / (total - 1);
+      final y = size.height - (forecastData[i] / max) * size.height;
+      canvas.drawCircle(Offset(x, y), 4, forecastDotPaint);
     }
   }
 
